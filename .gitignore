@@ -1,0 +1,11 @@
+
+# # # # # # # # # # ## # # # # # # # # # #     .gitignore        # # # # # # # # # # ## # # # # # # # #
+
+.DS_Store
+.venv/
+.vscode
+*.parquet
+*.csv
+*.txt
+*.jsonl
+*.md
