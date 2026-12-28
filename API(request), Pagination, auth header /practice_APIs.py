@@ -152,15 +152,7 @@ def get_with_retry(url, max_retries=5):
 
 # --------------------------------------------------
 
-# 5. Build the extractor in section 9 against a real API and save each page to `bronze/`.
-
-
-
-# --------------------------------------------------
-
-
-
-# # 6A. load GitHub issues into Postgres (clean table) on not nested ones -> as we cannot put directly into postgres as dict key values are there.
+# # 5A. load GitHub issues into Postgres (clean table) on not nested ones -> as we cannot put directly into postgres as dict key values are there.
 
 from sqlalchemy import create_engine
 import os
@@ -221,7 +213,7 @@ if __name__ == '__main__':
 
 # -------------------------------------------------
 
-# # 5. Build the extractor in section 9 against a real API and save each page to `bronze/`.
+# # 5B.load GitHub issues into Postgres nested ones too.
 
 from sqlalchemy import create_engine
 from sqlalchemy.dialects.postgresql import JSONB
@@ -282,4 +274,29 @@ if __name__ == '__main__':
 
 # --------------------------------------------------
 
-# 7. Add a watermark so a second run only fetches new records.
+# 5. Build the extractor in section 9 against a real API and save each page to `bronze/`.
+
+import os
+import json
+import requests
+from dotenv import load_dotenv
+
+load_dotenv()
+token = os.environ["GITHUB_TOKEN"]
+os.makedirs('bronze', exist_ok=True)
+url = 'https://api.github.com/repos/pandas-dev/pandas/issues'
+
+header = {'authorization': f'bearer {token}'}
+page = 1
+
+while page < 6:
+    response = requests.get(url, params={'page': page, 'per_page': 30}, headers= header, timeout=10)
+    response.raise_for_status()
+    data = response.json()
+
+    with open(f'bronze/page_{page}.json', 'w') as f:
+        json.dump(data,f)
+
+    print(page,len(data))
+    page += 1
+
