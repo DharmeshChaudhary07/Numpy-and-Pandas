@@ -160,7 +160,7 @@ def get_with_retry(url, max_retries=5):
 
 
 
-# # 6. Build the extractor in section 9 against a real API and save each page to `bronze/`.
+# # 6A. load GitHub issues into Postgres (clean table) on not nested ones -> as we cannot put directly into postgres as dict key values are there.
 
 from sqlalchemy import create_engine
 import os
@@ -217,6 +217,68 @@ def run_pipeline():
 if __name__ == '__main__':
     run_pipeline()
 
+
+
+# -------------------------------------------------
+
+# # 5. Build the extractor in section 9 against a real API and save each page to `bronze/`.
+
+from sqlalchemy import create_engine
+from sqlalchemy.dialects.postgresql import JSONB
+import os
+import pandas as pd
+import requests
+from dotenv import load_dotenv
+
+
+page = 1
+url = 'https://api.github.com/repos/pandas-dev/pandas/issues'
+load_dotenv()
+
+def pull_data():
+    response = requests.get(url, params={"page" : page} , timeout=10)
+    response.raise_for_status()
+    data = response.json()
+    df = pd.DataFrame(data)
+    return df
+
+
+host = 'localhost'
+port = 5432
+user = 'postgres'
+password = os.environ["password"]
+db_name = 'github_data'
+
+def load_to_postgres(df, table_name):
+    engine = create_engine(f'postgresql://{user}:{password}@{host}:{port}/{db_name}')
+
+    # find columns where any value is a dict or a list
+    nested_cols = [
+        col for col in df.columns
+        if df[col].apply(lambda v: isinstance(v, (dict, list))).any()
+    ]
+    print('nested columns:', nested_cols)
+
+    # tell Postgres to store those columns as JSONB
+    jsonb_types = {col: JSONB for col in nested_cols}
+
+    df.to_sql(table_name,
+              engine,
+              if_exists = 'replace',
+              index = False,
+              dtype = jsonb_types)
+
+    print('Data loaded to postgres successfully')
+
+
+def run_pipeline():
+    print('Start pipeline')
+    df = pull_data()
+    load_to_postgres(df, 'issues_raw')
+    print('ETL pipeline completed')
+
+if __name__ == '__main__':
+    run_pipeline()
 
 # --------------------------------------------------
 
