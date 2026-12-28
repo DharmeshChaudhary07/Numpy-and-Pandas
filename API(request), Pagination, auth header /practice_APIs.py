@@ -1,119 +1,119 @@
-# # ------------------------------------------------------------------------------------------------------------------------
-# # -------------------------------------------------- Practice problems --------------------------------------------------
+# ------------------------------------------------------------------------------------------------------------------------
+# -------------------------------------------------- Practice problems --------------------------------------------------
 
 
-# # 1. Call a public API (e.g. `https://jsonplaceholder.typicode.com/posts`) and load the result into a Pandas DataFrame.
+# 1. Call a public API (e.g. `https://jsonplaceholder.typicode.com/posts`) and load the result into a Pandas DataFrame.
 
-# # Adding extra parameter 
-# # timeout - 0.5 or 3 seconds, timeout=(3, 15)) # (connect timeout, read timeout)
-# # params = {userid : 1}/ {'userId': 1, '_limit': 5} 
-
-
-# import pandas as pd
-# import requests
-# url = 'https://jsonplaceholder.typicode.com/posts'
-# params = {'userId' : 1, '_limit': 5}
-# response = requests.get(url,params=params, timeout=3)
-# response.raise_for_status()
-# data = response.json()
-# df = pd.DataFrame(data)
-# print(df)
-
-# # --------------------------------------------------
-
-# # 2. Use a paginated public API (e.g. GitHub `https://api.github.com/repos/pandas-dev/pandas/issues`, which uses `Link` headers) and 
-# # fetch 5 pages using `response.links`.
-
-# # Using page number 
-# import pandas as pd
-# import requests
-# page = 1
-# while page < 6:
-#     url = 'https://api.github.com/repos/pandas-dev/pandas/issues'
-#     response = requests.get(url, params={'page':page}, timeout=10)
-#     print(response.url)
-#     response.raise_for_status()
-#     data = response.json()
-#     df = pd.DataFrame(data)
-#     print(df)
-#     page += 1
-
-# # Using page number
-# # As i exhausted the rate limit by github which is 6000 per hour. i am using the first task api link.
-# import pandas as pd
-# import requests
-# page = 1
-# while page < 6:
-#     url = 'https://jsonplaceholder.typicode.com/posts'
-#     response = requests.get(url, params={'_page': page, '_limit' : 10}, timeout=30)
-#     print(response.url)
-#     response.raise_for_status()
-#     data = response.json()
-#     df = pd.DataFrame(data)
-#     print(df)
-#     page += 1
+# Adding extra parameter 
+# timeout - 0.5 or 3 seconds, timeout=(3, 15)) # (connect timeout, read timeout)
+# params = {userid : 1}/ {'userId': 1, '_limit': 5} 
 
 
-# # Using response.links
-# import pandas as pd
-# import requests
+import pandas as pd
+import requests
+url = 'https://jsonplaceholder.typicode.com/posts'
+params = {'userId' : 1, '_limit': 5}
+response = requests.get(url,params=params, timeout=3)
+response.raise_for_status()
+data = response.json()
+df = pd.DataFrame(data)
+print(df)
 
-# url = 'https://api.github.com/repos/pandas-dev/pandas/issues'
-# record = []
+# --------------------------------------------------
 
-# for _ in range(5):
-#     response = requests.get(url, timeout=20)
-#     response.raise_for_status()
-#     data = response.json()
-#     record.extend(data)
+# 2. Use a paginated public API (e.g. GitHub `https://api.github.com/repos/pandas-dev/pandas/issues`, which uses `Link` headers) and 
+# fetch 5 pages using `response.links`.
 
-#     next_link = response.links.get('next')
-#     if not next_link:
-#         break
-#     url = next_link['url']
+# Using page number 
+import pandas as pd
+import requests
+page = 1
+while page < 6:
+    url = 'https://api.github.com/repos/pandas-dev/pandas/issues'
+    response = requests.get(url, params={'page':page}, timeout=10)
+    print(response.url)
+    response.raise_for_status()
+    data = response.json()
+    df = pd.DataFrame(data)
+    print(df)
+    page += 1
 
-# df = pd.DataFrame(record)
-# print(len(df))
-# print(df)
-
-
-# # --------------------------------------------------
-
-# # 3. Call GitHub with a personal access token as a Bearer header and compare the rate limit headers with and without it.
-
-# import os
-# from datetime import datetime
-# import requests
-# from dotenv import load_dotenv
-
-# load_dotenv()
-# token = os.environ["GITHUB_TOKEN"]
-
-# url = 'https://api.github.com/repos/pandas-dev/pandas/issues'
-
-
-# def show_rate_limit(label, response):
-#     print(f"--- {label} ---")
-#     print("status:", response.status_code)
-#     print("limit:", response.headers.get('x-ratelimit-limit'))
-#     print("remaining:", response.headers.get('x-ratelimit-remaining'))
-#     reset = response.headers.get('x-ratelimit-reset')
-#     print("resets at:", datetime.fromtimestamp(int(reset)))
+# Using page number
+# As i exhausted the rate limit by github which is 6000 per hour. i am using the first task api link.
+import pandas as pd
+import requests
+page = 1
+while page < 6:
+    url = 'https://jsonplaceholder.typicode.com/posts'
+    response = requests.get(url, params={'_page': page, '_limit' : 10}, timeout=30)
+    print(response.url)
+    response.raise_for_status()
+    data = response.json()
+    df = pd.DataFrame(data)
+    print(df)
+    page += 1
 
 
-# # Without token
-# r1 = requests.get(url, timeout=10)
-# show_rate_limit("without token", r1)
+# Using response.links
+import pandas as pd
+import requests
 
-# # With token
-# headers = {'Authorization': f'Bearer {token}'}
-# r2 = requests.get(url, headers=headers, timeout=10)
-# show_rate_limit("with token", r2)
+url = 'https://api.github.com/repos/pandas-dev/pandas/issues'
+record = []
+
+for _ in range(5):
+    response = requests.get(url, timeout=20)
+    response.raise_for_status()
+    data = response.json()
+    record.extend(data)
+
+    next_link = response.links.get('next')
+    if not next_link:
+        break
+    url = next_link['url']
+
+df = pd.DataFrame(record)
+print(len(df))
+print(df)
 
 
-# # --------------------------------------------------
+# --------------------------------------------------
 
-# # 4. Write a `get_with_retry()` function and test it against `https://httpbin.org/status/503`.
+# 3. Call GitHub with a personal access token as a Bearer header and compare the rate limit headers with and without it.
+
+import os
+from datetime import datetime
+import requests
+from dotenv import load_dotenv
+
+load_dotenv()
+token = os.environ["GITHUB_TOKEN"]
+
+url = 'https://api.github.com/repos/pandas-dev/pandas/issues'
+
+
+def show_rate_limit(label, response):
+    print(f"--- {label} ---")
+    print("status:", response.status_code)
+    print("limit:", response.headers.get('x-ratelimit-limit'))
+    print("remaining:", response.headers.get('x-ratelimit-remaining'))
+    reset = response.headers.get('x-ratelimit-reset')
+    print("resets at:", datetime.fromtimestamp(int(reset)))
+
+
+# Without token
+r1 = requests.get(url, timeout=10)
+show_rate_limit("without token", r1)
+
+# With token
+headers = {'Authorization': f'Bearer {token}'}
+r2 = requests.get(url, headers=headers, timeout=10)
+show_rate_limit("with token", r2)
+
+
+# --------------------------------------------------
+
+# 4. Write a `get_with_retry()` function and test it against `https://httpbin.org/status/503`.
 
 # Define get_with_retry(url, max_retries=5). Put a for attempt in range(max_retries) loop inside it.
 # Inside the loop, make the request with a timeout.
@@ -150,12 +150,74 @@ def get_with_retry(url, max_retries=5):
     raise RuntimeError("attempt exausted")
 
 
-# # --------------------------------------------------
+# --------------------------------------------------
 
-# # 5. Build the extractor in section 9 against a real API and save each page to `bronze/`.
-
-# # --------------------------------------------------
-
-# # 6. Add a watermark so a second run only fetches new records.
+# 5. Build the extractor in section 9 against a real API and save each page to `bronze/`.
 
 
+
+# --------------------------------------------------
+
+
+
+# # 6. Build the extractor in section 9 against a real API and save each page to `bronze/`.
+
+from sqlalchemy import create_engine
+import os
+import pandas as pd
+import requests
+from dotenv import load_dotenv
+
+
+page = 1
+url = 'https://api.github.com/repos/pandas-dev/pandas/issues'
+load_dotenv()
+
+def pull_data():
+    response = requests.get(url, params={"page" : page} , timeout=10)
+    response.raise_for_status()
+    data = response.json()
+    df = pd.DataFrame(data)
+    return df
+
+def clean_notnest(df):
+    df = df.copy()
+    clean = df[[
+        'id', 'number', 'title', 'state', 'comments',
+        'created_at', 'updated_at', 'body', 'locked', 'author_association'
+    ]]
+
+    return clean
+
+
+host = 'localhost'
+port = 5432
+user = 'postgres'
+password = os.environ["password"]
+db_name = 'github_data'
+
+def load_to_postgres(df,table_name):
+    engine = create_engine(f'postgresql://{user}:{password}@{host}:{port}/{db_name}')
+    
+    df.to_sql(table_name,
+              engine,
+              if_exists = 'replace',
+              index = False)
+
+    print('Data loaded to postgres successfully')
+
+
+def run_pipeline():
+        print('Start pipeline')
+        df = pull_data()
+        data = clean_notnest(df)
+        load_to_postgres(data,'page1')
+        print('ETL pipeline completed')
+
+if __name__ == '__main__':
+    run_pipeline()
+
+
+# --------------------------------------------------
+
+# 7. Add a watermark so a second run only fetches new records.
